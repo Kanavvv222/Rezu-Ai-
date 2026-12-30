@@ -1,0 +1,307 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net — default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidLayoutMap(layout) {
+      return layout is map
+        && layout.keys().hasAll(['template', 'paperSize', 'font', 'margin', 'divider'])
+        && layout.keys().hasOnly(['template', 'paperSize', 'font', 'margin', 'divider'])
+        && layout.template in ['jakes', 'harvard', 'simple', 'modern', 'compact', 'bold', 'minimalist', 'accent', 'neat', 'executive']
+        && layout.paperSize in ['a4', 'letter']
+        && layout.font in ['sans', 'serif']
+        && layout.margin in ['compact', 'standard', 'relaxed']
+        && layout.divider in ['line', 'double', 'none'];
+    }
+
+    function isValidResumeDataMap(data) {
+      return data is map
+        && data.keys().hasAll([
+          'experienceLevel', 'contact', 'summary', 'skills',
+          'experience', 'projects', 'education', 'certifications'
+        ])
+        && data.keys().hasOnly([
+          'experienceLevel', 'contact', 'summary', 'skills',
+          'experience', 'projects', 'education', 'certifications', 'indianMeta'
+        ])
+        && data.experienceLevel in ['fresher', 'experienced']
+        && data.contact is map
+        && data.contact.keys().hasAll(['fullName', 'phone', 'email', 'linkedin', 'portfolio', 'location'])
+        && data.contact.keys().hasOnly(['fullName', 'phone', 'email', 'linkedin', 'portfolio', 'location'])
+        && data.contact.fullName is string && data.contact.fullName.size() <= 140
+        && data.contact.phone is string && data.contact.phone.size() <= 40
+        && data.contact.email is string && data.contact.email.size() <= 254
+        && data.contact.linkedin is string && data.contact.linkedin.size() <= 300
+        && data.contact.portfolio is string && data.contact.portfolio.size() <= 300
+        && data.contact.location is string && data.contact.location.size() <= 160
+        && data.summary is string && data.summary.size() <= 2000
+        && data.skills is map
+        && data.skills.keys().hasAll(['technical', 'tools', 'soft'])
+        && data.skills.keys().hasOnly(['technical', 'tools', 'soft'])
+        && data.skills.technical is string && data.skills.technical.size() <= 2000
+        && data.skills.tools is string && data.skills.tools.size() <= 2000
+        && data.skills.soft is string && data.skills.soft.size() <= 2000
+        && data.experience is list && data.experience.size() <= 20
+        && (data.experience.size() == 0 || data.experience[0] is map)
+        && data.projects is list && data.projects.size() <= 20
+        && (data.projects.size() == 0 || data.projects[0] is map)
+        && data.education is list && data.education.size() <= 12
+        && (data.education.size() == 0 || data.education[0] is map)
+        && data.certifications is list && data.certifications.size() <= 20
+        && (data.certifications.size() == 0 || data.certifications[0] is map)
+        && (!('indianMeta' in data) || (
+          data.indianMeta is map
+          && data.indianMeta.keys().hasOnly([
+            'hasPhoto', 'dateOfBirth', 'fathersName', 'maritalStatus',
+            'fullStreetAddress', 'declarationText'
+          ])
+        ));
+    }
+
+    function isValidUserProfile(d) {
+      return d is map
+        && d.keys().hasAll([
+          'displayName', 'avatarInitials', 'defaultPaperSize', 'targetRole',
+          'region', 'countryCode', 'billingCycle', 'plan', 'createdAt', 'updatedAt'
+        ])
+        && d.keys().hasOnly([
+          'displayName', 'avatarInitials', 'photoURL', 'defaultPaperSize', 'targetRole',
+          'region', 'countryCode', 'billingCycle', 'plan', 'createdAt', 'updatedAt'
+        ])
+        && d.displayName is string && d.displayName.size() >= 1 && d.displayName.size() <= 120
+        && d.avatarInitials is string && d.avatarInitials.size() >= 1 && d.avatarInitials.size() <= 4
+        && d.avatarInitials.matches('^[A-Za-z0-9]{1,4}$')
+        && (!('photoURL' in d) || (d.photoURL is string && d.photoURL.size() <= 1000))
+        && d.defaultPaperSize in ['a4', 'letter']
+        && d.targetRole is string && d.targetRole.size() <= 160
+        && d.region in ['India', 'Global']
+        && d.countryCode in ['IN', 'US', 'GB', 'EU', 'CA', 'AU', 'SG', 'AE', 'JP', 'GL']
+        && d.billingCycle in ['monthly', 'yearly']
+        && d.plan in ['free', 'plus', 'pro', 'lifetime']
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(d) {
+      return d is map
+        && d.keys().hasAll(['email', 'provider', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['email', 'provider', 'createdAt', 'updatedAt'])
+        && d.email is string && d.email.size() >= 3 && d.email.size() <= 254
+        && d.email == request.auth.token.email
+        && d.provider == 'google'
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidSavedResume(d, userId) {
+      return d is map
+        && d.keys().hasAll([
+          'ownerId', 'label', 'targetRole', 'score', 'jobDescription',
+          'plainText', 'layout', 'data', 'createdAt', 'updatedAt'
+        ])
+        && d.keys().hasOnly([
+          'ownerId', 'label', 'targetRole', 'score', 'jobDescription',
+          'plainText', 'layout', 'data', 'createdAt', 'updatedAt'
+        ])
+        && d.ownerId is string && d.ownerId == userId
+        && isValidId(d.ownerId)
+        && d.label is string && d.label.size() >= 1 && d.label.size() <= 160
+        && d.targetRole is string && d.targetRole.size() <= 160
+        && (d.score is int || d.score is float) && d.score >= 0 && d.score <= 100
+        && d.jobDescription is string && d.jobDescription.size() <= 15000
+        && d.plainText is string && d.plainText.size() <= 30000
+        && isValidLayoutMap(d.layout)
+        && isValidResumeDataMap(d.data)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidActiveWorkspace(d, userId) {
+      return d is map
+        && d.keys().hasAll(['ownerId', 'jobDescription', 'layout', 'data', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['ownerId', 'jobDescription', 'layout', 'data', 'createdAt', 'updatedAt'])
+        && d.ownerId is string && d.ownerId == userId
+        && isValidId(d.ownerId)
+        && d.jobDescription is string && d.jobDescription.size() <= 15000
+        && isValidLayoutMap(d.layout)
+        && isValidResumeDataMap(d.data)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidAiSyncState(d, userId) {
+      return d is map
+        && d.keys().hasAll(['ownerId', 'apps', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['ownerId', 'apps', 'createdAt', 'updatedAt'])
+        && d.ownerId is string && d.ownerId == userId
+        && isValidId(d.ownerId)
+        && d.apps is map
+        && d.apps.keys().hasOnly(['gemini', 'chatgpt', 'claude', 'perplexity', 'notebooklm', 'cursor'])
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().plan == 'free'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().plan == existing().plan
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'avatarInitials', 'photoURL', 'defaultPaperSize',
+          'targetRole', 'region', 'countryCode', 'billingCycle', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      // Isolated PII document (only docId == 'info' allowed)
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && docId == 'info' && isOwner(userId);
+        allow list: if false;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'info'
+          && isValidUserPrivateInfo(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'info'
+          && isValidUserPrivateInfo(incoming())
+          && incoming().createdAt == existing().createdAt
+          && incoming().provider == existing().provider
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt'])
+          && parentUserExists(userId);
+        allow delete: if false;
+      }
+
+      // Saved Resume Snapshots
+      match /resumes/{resumeId} {
+        allow get: if isValidId(userId) && isValidId(resumeId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(resumeId)
+          && isValidSavedResume(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(resumeId)
+          && isValidSavedResume(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'label', 'targetRole', 'score', 'jobDescription',
+            'plainText', 'layout', 'data', 'updatedAt'
+          ])
+          && parentUserExists(userId);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(resumeId);
+      }
+
+      // Active Workspace Draft (only docId == 'active')
+      match /workspace/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && docId == 'active' && isOwner(userId);
+        allow list: if false;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'active'
+          && isValidActiveWorkspace(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'active'
+          && isValidActiveWorkspace(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'jobDescription', 'layout', 'data', 'updatedAt'
+          ])
+          && parentUserExists(userId);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(docId) && docId == 'active';
+      }
+
+      // Connected AI Apps Sync Preferences (only docId == 'state')
+      match /aiSync/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && docId == 'state' && isOwner(userId);
+        allow list: if false;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'state'
+          && isValidAiSyncState(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'state'
+          && isValidAiSyncState(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['apps', 'updatedAt'])
+          && parentUserExists(userId);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(docId) && docId == 'state';
+      }
+    }
+  }
+}

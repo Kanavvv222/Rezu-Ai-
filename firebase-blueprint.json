@@ -1,0 +1,247 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Publicly non-sensitive preferences and account metadata for an authenticated ResuAi user.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name sourced from Google Auth or edited by the user."
+        },
+        "avatarInitials": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4,
+          "pattern": "^[A-Za-z0-9]{1,4}$",
+          "description": "Up to 4-character monogram fallback for avatar rendering."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional Google profile photo URL."
+        },
+        "defaultPaperSize": {
+          "type": "string",
+          "enum": ["a4", "letter"],
+          "description": "Preferred PDF/DOCX export page dimension."
+        },
+        "targetRole": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Primary target job title."
+        },
+        "region": {
+          "type": "string",
+          "enum": ["India", "Global"],
+          "description": "Primary job market focus."
+        },
+        "countryCode": {
+          "type": "string",
+          "enum": ["IN", "US", "GB", "EU", "CA", "AU", "SG", "AE", "JP", "GL"],
+          "description": "Selected billing country and currency code."
+        },
+        "billingCycle": {
+          "type": "string",
+          "enum": ["monthly", "yearly"],
+          "description": "Selected subscription cycle."
+        },
+        "plan": {
+          "type": "string",
+          "enum": ["free", "plus", "pro", "lifetime"],
+          "description": "Subscription tier (locked to free on client create; upgraded server-side after verified payment)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "displayName",
+        "avatarInitials",
+        "defaultPaperSize",
+        "targetRole",
+        "region",
+        "countryCode",
+        "billingCycle",
+        "plan",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document storing the user's verified email address and auth provider.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified Google account email address."
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["google"],
+          "description": "Authentication provider identifier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "provider", "createdAt", "updatedAt"]
+    },
+    "SavedResume": {
+      "title": "SavedResume",
+      "description": "Saved snapshot of a user's tailored resume, layout settings, and job description.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "targetRole": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "score": {
+          "type": "number"
+        },
+        "jobDescription": {
+          "type": "string",
+          "maxLength": 15000
+        },
+        "plainText": {
+          "type": "string",
+          "maxLength": 30000
+        },
+        "layout": {
+          "type": "object"
+        },
+        "data": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "label",
+        "targetRole",
+        "score",
+        "jobDescription",
+        "plainText",
+        "layout",
+        "data",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActiveWorkspace": {
+      "title": "ActiveWorkspace",
+      "description": "Active resume draft, layout settings, and JD synced across the user's devices.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "jobDescription": {
+          "type": "string",
+          "maxLength": 15000
+        },
+        "layout": {
+          "type": "object"
+        },
+        "data": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "jobDescription", "layout", "data", "createdAt", "updatedAt"]
+    },
+    "AiSyncState": {
+      "title": "AiSyncState",
+      "description": "User's connection states and sync preferences across AI companion apps.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "apps": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "apps", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile preferences (no PII fields such as email stored here)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII document (info) containing verified Google email and provider metadata."
+    },
+    "/users/{userId}/resumes/{resumeId}": {
+      "schema": { "$ref": "#/entities/SavedResume" },
+      "description": "User's saved resume snapshots synced across devices."
+    },
+    "/users/{userId}/workspace/{docId}": {
+      "schema": { "$ref": "#/entities/ActiveWorkspace" },
+      "description": "User's currently active workspace resume draft (docId: active)."
+    },
+    "/users/{userId}/aiSync/{docId}": {
+      "schema": { "$ref": "#/entities/AiSyncState" },
+      "description": "User's Use AI companion connection preferences (docId: state)."
+    }
+  }
+}

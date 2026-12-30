@@ -1,0 +1,6 @@
+{
+  "name": "ResuAI",
+  "description": "ATS-friendly, recruiter-ready resume writer built for Indian freshers and working professionals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

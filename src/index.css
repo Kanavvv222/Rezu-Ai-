@@ -1,0 +1,571 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Lora", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-ink: #0F172A;
+  --color-ink-secondary: #334155;
+  --color-ink-muted: #64748B;
+  --color-rule: rgba(15, 23, 42, 0.1);
+  --color-brand: #2563EB;
+  --color-brand-hover: #1D4ED8;
+  --color-brand-soft: rgba(37, 99, 235, 0.1);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F8FAFC;
+    color: #0F172A;
+    color-scheme: light;
+  }
+
+  html.theme-dark {
+    background-color: #030614;
+    color: #F1F5F9;
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: #F8FAFC;
+    color: #0F172A;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  html.theme-dark body {
+    background-color: #030614;
+    color: #F1F5F9;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  button, a, select, input, textarea {
+    outline-color: #2563EB;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.view-fade {
+  animation: viewFadeIn 190ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes viewFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Printable paper resume sheet */
+.resume-paper-sheet {
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 10px 28px -12px rgba(15, 23, 42, 0.14);
+}
+
+.resume-font-sans {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+.resume-font-serif {
+  font-family: "Lora", Georgia, "Times New Roman", serif;
+}
+
+.resume-font-mono {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+}
+
+.thin-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-fade {
+    animation: none !important;
+  }
+}
+
+/* Midnight starfield hero (Dark Mode) */
+.hero-starfield {
+  background-color: #030614;
+  background-image:
+    radial-gradient(ellipse 60% 45% at 50% 62%, rgba(30, 64, 175, 0.34), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 50% 18%, rgba(56, 78, 178, 0.14), transparent 70%),
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.55) 50%, transparent 100%),
+    radial-gradient(1px 1px at 26% 72%, rgba(255, 255, 255, 0.4) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 38% 12%, rgba(191, 219, 254, 0.45) 50%, transparent 100%),
+    radial-gradient(1px 1px at 54% 8%, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
+    radial-gradient(1px 1px at 67% 28%, rgba(255, 255, 255, 0.45) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 81% 16%, rgba(191, 219, 254, 0.45) 50%, transparent 100%),
+    radial-gradient(1px 1px at 90% 44%, rgba(255, 255, 255, 0.38) 50%, transparent 100%),
+    radial-gradient(1px 1px at 8% 58%, rgba(255, 255, 255, 0.35) 50%, transparent 100%),
+    radial-gradient(1px 1px at 19% 40%, rgba(147, 197, 253, 0.35) 50%, transparent 100%),
+    radial-gradient(1px 1px at 74% 64%, rgba(255, 255, 255, 0.35) 50%, transparent 100%),
+    radial-gradient(1px 1px at 86% 80%, rgba(255, 255, 255, 0.42) 50%, transparent 100%),
+    radial-gradient(1px 1px at 46% 88%, rgba(255, 255, 255, 0.3) 50%, transparent 100%),
+    radial-gradient(1px 1px at 60% 52%, rgba(191, 219, 254, 0.25) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 31% 90%, rgba(255, 255, 255, 0.32) 50%, transparent 100%);
+}
+
+.hero-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 68% 68% at 50% 48%, black 15%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 68% at 50% 48%, black 15%, transparent 80%);
+}
+
+.hero-tilted-wrap {
+  perspective: 1100px;
+}
+
+.hero-tilted-sheet {
+  transform: rotateX(34deg) translateZ(0);
+  transform-origin: 50% 85%;
+  box-shadow:
+    0 24px 60px -12px rgba(37, 99, 235, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 -18px 40px -20px rgba(96, 165, 250, 0.25);
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 280ms ease;
+}
+
+.hero-tilted-wrap:hover .hero-tilted-sheet,
+.hero-tilted-sheet.is-dragging {
+  transform: rotateX(22deg) translateY(-4px) translateZ(0);
+  box-shadow:
+    0 28px 72px -10px rgba(59, 130, 246, 0.7),
+    0 0 0 1px rgba(147, 197, 253, 0.5);
+}
+
+.hero-cta-primary {
+  background: linear-gradient(180deg, #4361ee 0%, #2b3ec4 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 8px 26px -6px rgba(59, 91, 219, 0.65);
+}
+
+.hero-cta-primary:hover {
+  background: linear-gradient(180deg, #4f6cf2 0%, #3146d4 100%);
+}
+
+.hero-float-chip {
+  background: rgba(11, 16, 36, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 12px 32px -8px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.hero-headline-grad {
+  background: linear-gradient(180deg, #ffffff 10%, #d4dae8 65%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-headline-sub {
+  background: linear-gradient(180deg, #cbd5e1 0%, #64748b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* =========================================================================
+   LIGHT THEME (Default) — Airy architectural alabaster + royal-blue accents
+   ========================================================================= */
+html.theme-light .hero-starfield {
+  background-color: #F8FAFC;
+  background-image:
+    radial-gradient(ellipse 65% 48% at 50% 60%, rgba(37, 99, 235, 0.11), transparent 72%),
+    radial-gradient(ellipse 46% 36% at 50% 10%, rgba(99, 102, 241, 0.08), transparent 70%);
+}
+
+html.theme-light .hero-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+}
+
+html.theme-light .hero-tilted-sheet {
+  box-shadow:
+    0 24px 55px -16px rgba(37, 99, 235, 0.24),
+    0 0 0 1px rgba(15, 23, 42, 0.09),
+    0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+html.theme-light .hero-tilted-wrap:hover .hero-tilted-sheet,
+html.theme-light .hero-tilted-sheet.is-dragging {
+  box-shadow:
+    0 28px 64px -14px rgba(37, 99, 235, 0.32),
+    0 0 0 1px rgba(37, 99, 235, 0.35);
+}
+
+/* Soften the top gradient band inside the hero sheet in light mode */
+html.theme-light .hero-tilted-sheet > div[aria-hidden="true"] {
+  background-image: linear-gradient(to bottom, rgba(226, 232, 240, 0.72), rgba(241, 245, 249, 0.18), transparent);
+}
+
+html.theme-light .hero-float-chip {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #0F172A !important;
+  box-shadow:
+    0 12px 30px -10px rgba(15, 23, 42, 0.14),
+    0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+html.theme-light .hero-headline-grad {
+  background: linear-gradient(180deg, #0B1C3D 10%, #163063 60%, #1E3A8A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html.theme-light .hero-headline-sub {
+  background: linear-gradient(180deg, #2B4570 0%, #56709A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Light surfaces replacing midnight hex tokens */
+html.theme-light header.sticky {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(15, 23, 42, 0.09) !important;
+}
+
+html.theme-light .bg-\[\#030614\],
+html.theme-light .bg-\[\#030614\]\/82,
+html.theme-light .bg-\[\#030614\]\/90 {
+  background-color: #F4F7FB !important;
+}
+
+html.theme-light .bg-\[\#060A18\] {
+  background-color: #F1F5F9 !important;
+}
+
+html.theme-light .bg-\[\#070B1E\],
+html.theme-light .bg-\[\#0A0F24\],
+html.theme-light .bg-\[\#0A0F24\]\/80,
+html.theme-light .bg-\[\#0A0F24\]\/90,
+html.theme-light .bg-\[\#0B1126\],
+html.theme-light .bg-\[\#0b1022\]\/80,
+html.theme-light .bg-\[\#0C1430\]\/95,
+html.theme-light .bg-\[\#0D1530\],
+html.theme-light .bg-\[\#0E1530\],
+html.theme-light .bg-\[\#101836\] {
+  background-color: #FFFFFF !important;
+}
+
+html.theme-light .bg-\[\#0A0F24\],
+html.theme-light .bg-\[\#0B1126\],
+html.theme-light .bg-\[\#0D1530\],
+html.theme-light .bg-\[\#0C1430\]\/95 {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -16px rgba(15, 23, 42, 0.14);
+}
+
+html.theme-light .bg-white\/\[0\.02\],
+html.theme-light .bg-white\/\[0\.03\],
+html.theme-light .bg-white\/\[0\.04\],
+html.theme-light .bg-white\/\[0\.05\],
+html.theme-light .bg-white\/\[0\.06\] {
+  background-color: rgba(15, 23, 42, 0.04) !important;
+}
+
+html.theme-light .bg-white\/\[0\.07\],
+html.theme-light .bg-white\/\[0\.08\],
+html.theme-light .bg-white\/\[0\.1\],
+html.theme-light .bg-white\/\[0\.12\],
+html.theme-light .bg-white\/\[0\.14\] {
+  background-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.theme-light .hover\:bg-white\/\[0\.04\]:hover,
+html.theme-light .hover\:bg-white\/\[0\.06\]:hover,
+html.theme-light .hover\:bg-white\/\[0\.07\]:hover,
+html.theme-light .hover\:bg-white\/\[0\.08\]:hover,
+html.theme-light .hover\:bg-white\/\[0\.09\]:hover,
+html.theme-light .hover\:bg-white\/\[0\.1\]:hover,
+html.theme-light .hover\:bg-white\/\[0\.12\]:hover,
+html.theme-light .hover\:bg-white\/\[0\.14\]:hover,
+html.theme-light .hover\:bg-white\/10:hover,
+html.theme-light .hover\:bg-\[\#0E1530\]:hover {
+  background-color: rgba(15, 23, 42, 0.07) !important;
+}
+
+/* Light theme pricing highlight cards */
+html.theme-light .from-blue-600\/18 {
+  --tw-gradient-from: rgba(37, 99, 235, 0.09) !important;
+}
+html.theme-light .from-indigo-500\/15 {
+  --tw-gradient-from: rgba(99, 102, 241, 0.09) !important;
+}
+html.theme-light .to-\[\#0A0F24\] {
+  --tw-gradient-to: #FFFFFF !important;
+}
+
+/* Borders */
+html.theme-light .border-white\/\[0\.07\],
+html.theme-light .border-white\/\[0\.08\],
+html.theme-light .border-white\/10,
+html.theme-light .border-white\/12,
+html.theme-light .border-white\/15,
+html.theme-light .border-white\/18,
+html.theme-light .border-white\/20,
+html.theme-light .border-white\/25 {
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html.theme-light .divide-white\/10 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(15, 23, 42, 0.09) !important;
+}
+
+html.theme-light .bg-white\/12 {
+  background-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html.theme-light .hover\:border-white\/25:hover,
+html.theme-light .hover\:border-white\/30:hover {
+  border-color: rgba(15, 23, 42, 0.24) !important;
+}
+
+/* Option tags inside selects */
+html.theme-light option.bg-\[\#0B1126\] {
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+}
+
+/* Typography (protect filled primary buttons & resume paper sheet) */
+html.theme-light :not(.bg-\[\#2563EB\]):not(.bg-\[\#3B82F6\]):not(.bg-emerald-600):not(.hero-cta-primary):not(.resume-paper-sheet *).text-white {
+  color: #0F172A !important;
+}
+
+html.theme-light .bg-\[\#2563EB\].text-white,
+html.theme-light .bg-\[\#2563EB\] .text-white,
+html.theme-light .bg-emerald-600.text-white,
+html.theme-light .bg-emerald-600 .text-white,
+html.theme-light .hero-cta-primary.text-white,
+html.theme-light .hero-cta-primary .text-white,
+html.theme-light .bg-\[\#2563EB\]\/20.text-white {
+  color: #FFFFFF !important;
+}
+
+html.theme-light .bg-\[\#2563EB\]\/20 {
+  background-color: rgba(37, 99, 235, 0.11) !important;
+}
+
+html.theme-light .bg-\[\#2563EB\]\/20.text-white {
+  color: #1E40AF !important;
+}
+
+html.theme-light .text-slate-100:not(.bg-\[\#2563EB\]):not(.resume-paper-sheet *),
+html.theme-light .text-slate-200:not(.bg-\[\#2563EB\]):not(.resume-paper-sheet *),
+html.theme-light .text-slate-200\/90:not(.resume-paper-sheet *) {
+  color: #1E293B !important;
+}
+
+html.theme-light .text-slate-300:not(.resume-paper-sheet *),
+html.theme-light .text-slate-300\/85:not(.resume-paper-sheet *),
+html.theme-light .text-slate-300\/75:not(.resume-paper-sheet *) {
+  color: #334155 !important;
+}
+
+html.theme-light .text-slate-400:not(.resume-paper-sheet *) {
+  color: #64748B !important;
+}
+
+html.theme-light .hover\:text-white:not(.bg-\[\#2563EB\]):not(.hero-cta-primary):hover {
+  color: #0F172A !important;
+}
+
+/* Crisp readable accent text for light backgrounds */
+html.theme-light .text-blue-200,
+html.theme-light .text-blue-300 {
+  color: #1D4ED8 !important;
+}
+
+html.theme-light .text-emerald-200,
+html.theme-light .text-emerald-300 {
+  color: #047857 !important;
+}
+
+html.theme-light .text-amber-200,
+html.theme-light .text-amber-300 {
+  color: #B45309 !important;
+}
+
+html.theme-light .text-rose-200,
+html.theme-light .text-rose-300,
+html.theme-light .text-rose-400 {
+  color: #BE123C !important;
+}
+
+html.theme-light .text-orange-200,
+html.theme-light .text-orange-300 {
+  color: #C2410C !important;
+}
+
+html.theme-light .text-indigo-100,
+html.theme-light .text-indigo-200 {
+  color: #4338CA !important;
+}
+
+html.theme-light .text-cyan-300 {
+  color: #0E7490 !important;
+}
+
+/* Light theme soft accent pills/badges */
+html.theme-light .bg-blue-500\/10,
+html.theme-light .bg-blue-500\/12,
+html.theme-light .bg-blue-500\/15,
+html.theme-light .bg-blue-500\/20 {
+  background-color: rgba(37, 99, 235, 0.09) !important;
+}
+
+html.theme-light .bg-emerald-500\/12,
+html.theme-light .bg-emerald-500\/15 {
+  background-color: rgba(16, 185, 129, 0.11) !important;
+}
+
+html.theme-light .bg-amber-500\/10,
+html.theme-light .bg-amber-500\/12 {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+}
+
+html.theme-light .bg-rose-500\/10,
+html.theme-light .bg-rose-500\/12 {
+  background-color: rgba(244, 63, 94, 0.1) !important;
+}
+
+html.theme-light .bg-orange-500\/12 {
+  background-color: rgba(249, 115, 22, 0.1) !important;
+}
+
+html.theme-light .bg-indigo-500\/12,
+html.theme-light .bg-indigo-500\/25 {
+  background-color: rgba(99, 102, 241, 0.11) !important;
+}
+
+html.theme-light .bg-cyan-500\/12 {
+  background-color: rgba(6, 182, 212, 0.1) !important;
+}
+
+html.theme-light .bg-slate-500\/15 {
+  background-color: rgba(100, 116, 139, 0.12) !important;
+}
+
+/* Modal backdrops stay clean and translucent */
+html.theme-light .bg-black\/65,
+html.theme-light .bg-black\/70,
+html.theme-light .bg-black\/75 {
+  background-color: rgba(15, 23, 42, 0.36) !important;
+}
+
+/* Keep the Google/Trust badge micro-avatars crisp white text */
+html.theme-light .bg-indigo-500.text-white,
+html.theme-light .bg-sky-500.text-white,
+html.theme-light .bg-emerald-500.text-white {
+  color: #FFFFFF !important;
+}
+
+/* Light theme toast notification */
+html.theme-light [role="status"] {
+  background-color: #0F172A !important;
+  color: #FFFFFF !important;
+  border-color: rgba(59, 130, 246, 0.35) !important;
+}
+
+/* Dark-mode mini-label badge inside template thumbnail */
+html.theme-light .text-white\/100 {
+  color: #FFFFFF !important;
+}
+
+/* True vector-text PDF printing — A4 / Letter controlled via inline @page class */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0mm;
+  }
+
+  @page letter-sheet {
+    size: letter portrait;
+    margin: 0mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-container {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .print-letter-page {
+    page: letter-sheet;
+  }
+
+  .resume-paper-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: auto !important;
+    margin: 0 !important;
+  }
+
+  .print-hide-guide {
+    display: none !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
